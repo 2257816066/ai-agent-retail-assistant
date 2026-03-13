@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - "alert_rules.yml"
+
+scrape_configs:
+  # Prometheus自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Dify API监控
+  - job_name: 'dify-api'
+    static_configs:
+      - targets: ['dify-api:5001']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  # Dify Worker监控
+  - job_name: 'dify-worker'
+    static_configs:
+      - targets: ['dify-worker:5001']
+    metrics_path: /metrics
+    scrape_interval: 30s
+
+  # PostgreSQL监控
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['db:5432']
+
+  # Redis监控
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  # Weaviate监控
+  - job_name: 'weaviate'
+    static_configs:
+      - targets: ['weaviate:8080']
+    metrics_path: /v1/.well-known/metrics

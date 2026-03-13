@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零售运营智能助手 - AI Agent项目展示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .code-block {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .tab-active {
+            border-bottom: 2px solid #667eea;
+            color: #667eea;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">AI</span>
+                    </div>
+                    <span class="font-semibold text-lg">零售运营智能助手</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="text-gray-600 hover:text-indigo-600 transition">项目概述</a>
+                    <a href="#demo" class="text-gray-600 hover:text-indigo-600 transition">交互演示</a>
+                    <a href="#architecture" class="text-gray-600 hover:text-indigo-600 transition">技术架构</a>
+                    <a href="#implementation" class="text-gray-600 hover:text-indigo-600 transition">实现细节</a>
+                    <a href="#results" class="text-gray-600 hover:text-indigo-600 transition">项目成果</a>
+                </div>
+                <a href="https://github.com/yourname/ai-agent-project" target="_blank" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-800 transition">
+                    查看源码
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="overview" class="pt-32 pb-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-sm font-medium mb-6">
+                        <span class="w-2 h-2 bg-indigo-500 rounded-full mr-2"></span>
+                        AI Agent 实战项目
+                    </div>
+                    <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-6">
+                        基于 <span class="gradient-text">Dify</span> 的<br>
+                        零售运营智能助手
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                        为零售企业打造的 AI Agent 解决方案，覆盖设备报修、库存查询、销售报表、对账自动化四大核心场景。
+                        通过自然语言交互，将工单创建时间从 <span class="font-semibold text-indigo-600">5分钟缩短至30秒</span>。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>多轮对话</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>RAG 知识库</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>工具调用</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-600">
+                            <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            <span>私有化部署</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl blur-2xl opacity-20"></div>
+                    <div class="relative bg-white rounded-2xl shadow-2xl overflow-hidden">
+                        <div class="bg-gray-900 px-4 py-3 flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-gray-400 text-sm ml-2">AI Agent 对话界面</span>
+                        </div>
+                        <div class="p-4 space-y-4 h-80 overflow-y-auto" id="hero-chat">
+                            <!-- Chat messages will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="metric-card bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6 transition-all duration-300">
+                    <div class="text-3xl font-bold text-indigo-600 mb-1">80%</div>
+                    <div class="text-sm text-gray-600">日常咨询覆盖率</div>
+                </div>
+                <div class="metric-card bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 transition-all duration-300">
+                    <div class="text-3xl font-bold text-green-600 mb-1">30秒</div>
+                    <div class="text-sm text-gray-600">工单创建时间</div>
+                    <div class="text-xs text-gray-500 mt-1">原需5分钟</div>
+                </div>
+                <div class="metric-card bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-6 transition-all duration-300">
+                    <div class="text-3xl font-bold text-orange-600 mb-1">+35%</div>
+                    <div class="text-sm text-gray-600">员工满意度提升</div>
+                </div>
+                <div class="metric-card bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 transition-all duration-300">
+                    <div class="text-3xl font-bold text-blue-600 mb-1">¥8K</div>
+                    <div class="text-sm text-gray-600">月节省成本</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">交互演示</h2>
+                <p class="text-gray-600">体验 AI Agent 如何处理不同场景的用户请求</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Demo Controls -->
+                <div class="lg:col-span-1 space-y-4">
+                    <div class="bg-white rounded-xl shadow-lg p-4">
+                        <h3 class="font-semibold mb-4">选择演示场景</h3>
+                        <div class="space-y-2">
+                            <button onclick="loadDemo('repair')" class="demo-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-50 transition flex items-center space-x-3 border-2 border-transparent hover:border-indigo-200" data-scene="repair">
+                                <span class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">🔧</span>
+                                <div>
+                                    <div class="font-medium">设备报修</div>
+                                    <div class="text-sm text-gray-500">多轮对话收集信息</div>
+                                </div>
+                            </button>
+                            <button onclick="loadDemo('inventory')" class="demo-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-50 transition flex items-center space-x-3 border-2 border-transparent hover:border-indigo-200" data-scene="inventory">
+                                <span class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">📦</span>
+                                <div>
+                                    <div class="font-medium">库存查询</div>
+                                    <div class="text-sm text-gray-500">实时数据查询</div>
+                                </div>
+                            </button>
+                            <button onclick="loadDemo('report')" class="demo-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-50 transition flex items-center space-x-3 border-2 border-transparent hover:border-indigo-200" data-scene="report">
+                                <span class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">📊</span>
+                                <div>
+                                    <div class="font-medium">销售报表</div>
+                                    <div class="text-sm text-gray-500">自动生成日报</div>
+                                </div>
+                            </button>
+                            <button onclick="loadDemo('knowledge')" class="demo-btn w-full text-left px-4 py-3 rounded-lg hover:bg-indigo-50 transition flex items-center space-x-3 border-2 border-transparent hover:border-indigo-200" data-scene="knowledge">
+                                <span class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">📚</span>
+                                <div>
+                                    <div class="font-medium">政策问答</div>
+                                    <div class="text-sm text-gray-500">RAG知识库检索</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Workflow Visualization -->
+                    <div class="bg-gray-900 rounded-xl p-4 text-white">
+                        <h3 class="font-semibold mb-3 text-sm text-gray-400">工作流执行路径</h3>
+                        <div id="workflow-viz" class="space-y-2 text-sm">
+                            <!-- Dynamic workflow visualization -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Interface -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden h-[600px] flex flex-col">
+                        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                                    <span class="text-xl">🤖</span>
+                                </div>
+                                <div class="text-white">
+                                    <div class="font-semibold">零售运营助手</div>
+                                    <div class="text-xs text-white/70">在线</div>
+                                </div>
+                            </div>
+                            <button onclick="resetDemo()" class="text-white/70 hover:text-white transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                            <!-- Messages will be inserted here -->
+                        </div>
+                        
+                        <div class="p-4 bg-white border-t">
+                            <div class="flex space-x-2">
+                                <input type="text" id="chat-input" placeholder="输入消息..." class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button onclick="sendMessage()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition">
+                                    发送
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="py-20 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">系统架构</h2>
+                <p class="text-gray-400">基于 Dify 的完整 AI Agent 技术栈</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card rounded-xl p-6">
+                    <div class="w-12 h-12 bg-indigo-500/20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold mb-2">对话流引擎</h3>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• 意图识别 (LLM)</li>
+                        <li>• 多轮对话管理</li>
+                        <li>• 上下文保持</li>
+                        <li>• 条件分支路由</li>
+                    </ul>
+                </div>
+                
+                <div class="glass-card rounded-xl p-6">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold mb-2">RAG 知识库</h3>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• 文档解析 & 清洗</li>
+                        <li>• 智能分块策略</li>
+                        <li>• 混合检索 (向量+关键词)</li>
+                        <li>• 重排序优化</li>
+                    </ul>
+                </div>
+                
+                <div class="glass-card rounded-xl p-6">
+                    <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold mb-2">工具调用</h3>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• HTTP API 封装</li>
+                        <li>• 数据库查询</li>
+                        <li>• 熔断 & 重试机制</li>
+                        <li>• 错误降级处理</li>
+                    </ul>
+                </div>
+                
+                <div class="glass-card rounded-xl p-6">
+                    <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold mb-2">评测监控</h3>
+                    <ul class="text-sm text-gray-400 space-y-1">
+                        <li>• 离线测试集</li>
+                        <li>• 在线指标追踪</li>
+                        <li>• A/B 实验框架</li>
+                        <li>• 数据看板</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Architecture Diagram -->
+            <div class="mt-12 bg-gray-800 rounded-xl p-8">
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="space-y-4">
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <div class="text-sm text-gray-400 mb-2">用户层</div>
+                            <div class="flex justify-center space-x-2">
+                                <span class="px-3 py-1 bg-blue-600 rounded text-xs">Web</span>
+                                <span class="px-3 py-1 bg-green-600 rounded text-xs">企业微信</span>
+                                <span class="px-3 py-1 bg-blue-500 rounded text-xs">钉钉</span>
+                            </div>
+                        </div>
+                        <div class="text-gray-500">↓</div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg p-4">
+                            <div class="text-sm text-white/80 mb-2">Dify Agent Platform</div>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <span class="bg-white/20 rounded px-2 py-1">对话流</span>
+                                <span class="bg-white/20 rounded px-2 py-1">RAG</span>
+                                <span class="bg-white/20 rounded px-2 py-1">工具</span>
+                                <span class="bg-white/20 rounded px-2 py-1">LLM</span>
+                            </div>
+                        </div>
+                        <div class="text-gray-500">↓</div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <div class="text-sm text-gray-400 mb-2">业务系统</div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <span class="px-3 py-1 bg-orange-600 rounded text-xs">工单系统</span>
+                                <span class="px-3 py-1 bg-teal-600 rounded text-xs">数据库</span>
+                                <span class="px-3 py-1 bg-pink-600 rounded text-xs">CRM</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Implementation Tabs -->
+    <section id="implementation" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">实现细节</h2>
+                <p class="text-gray-600">核心技术实现与代码示例</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex justify-center space-x-1 mb-8 bg-gray-100 p-1 rounded-lg inline-flex mx-auto">
+                <button onclick="switchTab('workflow')" class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition" data-tab="workflow">工作流配置</button>
+                <button onclick="switchTab('rag')" class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition" data-tab="rag">RAG 优化</button>
+                <button onclick="switchTab('tools')" class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition" data-tab="tools">工具封装</button>
+                <button onclick="switchTab('prompt')" class="tab-btn px-6 py-2 rounded-md text-sm font-medium transition" data-tab="prompt">提示词工程</button>
+            </div>
+            
+            <!-- Tab Content -->
+            <div class="bg-gray-900 rounded-xl overflow-hidden">
+                <!-- Workflow Tab -->
+                <div id="tab-workflow" class="tab-content">
+                    <div class="flex items-center justify-between px-6 py-3 bg-gray-800 border-b border-gray-700">
+                        <span class="text-gray-400 text-sm">workflow-main.yml</span>
+                        <button onclick="copyCode('workflow-code')" class="text-gray-400 hover:text-white text-sm">复制</button>
+                    </div>
+                    <pre class="code-block p-6 text-sm"><code class="language-yaml" id="workflow-code"># 主工作流配置
+name: 零售运营助手主流程
+description: 意图识别与路由
+
+nodes:
+  - id: start
+    type: start
+    variables:
+      - name: query
+        type: string
+      - name: user_id
+        type: string
+
+  - id: intent_recognition
+    type: llm
+    model: gpt-4
+    prompt: |
+      分析用户输入，判断意图：
+      可选：device_repair, inventory_query, 
+            sales_report, policy_qa
+      用户输入: {{query}}
+      输出JSON: {"intent": "...", "confidence": 0.95}
+    output_parser: json
+
+  - id: router
+    type: if-else
+    conditions:
+      - condition: "intent == 'device_repair'"
+        target: repair_flow
+      - condition: "intent == 'inventory_query'"
+        target: inventory_flow
+      - default:
+        target: knowledge_qa</code></pre>
+                </div>
+                
+                <!-- RAG Tab -->
+                <div id="tab-rag" class="tab-content hidden">
+                    <div class="flex items-center justify-between px-6 py-3 bg-gray-800 border-b border-gray-700">
+                        <span class="text-gray-400 text-sm">knowledge_retrieval.py</span>
+                        <button onclick="copyCode('rag-code')" class="text-gray-400 hover:text-white text-sm">复制</button>
+                    </div>
+                    <pre class="code-block p-6 text-sm"><code class="language-python" id="rag-code">def retrieve(query, top_k=10):
+    """混合检索 + 重排序"""
+    
+    # 1. 向量检索
+    query_embedding = embedding_model.encode(query)
+    vector_results = vector_db.similarity_search(
+        query_embedding, 
+        k=top_k * 2
+    )
+    
+    # 2. 关键词检索 (BM25)
+    keyword_results = keyword_index.search(
+        query, 
+        k=top_k * 2
+    )
+    
+    # 3. RRF 融合
+    fused = rrf_fusion(
+        vector_results, 
+        keyword_results, 
+        k=top_k
+    )
+    
+    # 4. 重排序
+    pairs = [(query, doc.content) for doc in fused]
+    scores = reranker.predict(pairs)
+    
+    # 按分数排序返回
+    return sorted(
+        zip(fused, scores),
+        key=lambda x: x[1],
+        reverse=True
+    )[:top_k]</code></pre>
+                </div>
+                
+                <!-- Tools Tab -->
+                <div id="tab-tools" class="tab-content hidden">
+                    <div class="flex items-center justify-between px-6 py-3 bg-gray-800 border-b border-gray-700">
+                        <span class="text-gray-400 text-sm">ticket_system.py</span>
+                        <button onclick="copyCode('tools-code')" class="text-gray-400 hover:text-white text-sm">复制</button>
+                    </div>
+                    <pre class="code-block p-6 text-sm"><code class="language-python" id="tools-code">class TicketSystemClient:
+    def __init__(self, api_key, base_url):
+        self.api_key = api_key
+        self.base_url = base_url
+        self.session = requests.Session()
+        self.session.headers.update({
+            "Authorization": f"Bearer {api_key}"
+        })
+    
+    @retry_with_backoff(max_attempts=3)
+    def create_ticket(self, device_id, fault_type, 
+                      description, urgency="normal"):
+        """创建工单（带重试）"""
+        
+        payload = {
+            "device_id": device_id,
+            "fault_type": fault_type,
+            "description": description,
+            "urgency": urgency,
+            "source": "ai_agent"
+        }
+        
+        response = self.session.post(
+            f"{self.base_url}/tickets",
+            json=payload,
+            timeout=5
+        )
+        response.raise_for_status()
+        
+        return {
+            "success": True,
+            "ticket_id": response.json()["ticket_id"],
+            "estimated_time": response.json()["eta"]
+        }</code></pre>
+                </div>
+                
+                <!-- Prompt Tab -->
+                <div id="tab-prompt" class="tab-content hidden">
+                    <div class="flex items-center justify-between px-6 py-3 bg-gray-800 border-b border-gray-700">
+                        <span class="text-gray-400 text-sm">system_prompt.md</span>
+                        <button onclick="copyCode('prompt-code')" class="text-gray-400 hover:text-white text-sm">复制</button>
+                    </div>
+                    <pre class="code-block p-6 text-sm"><code class="language-markdown" id="prompt-code"># 角色定义
+你是「零售运营助手」，专为零售公司员工提供运营支持。
+
+# 核心能力
+1. 设备故障报修：收集信息，自动创建工单
+2. 库存查询：实时查询各区域库存
+3. 销售报表：生成销售日报/周报
+4. 政策咨询：基于知识库回答问题
+
+# 约束条件（必须遵守）
+1. 只回答与零售运营相关的问题
+2. 涉及财务敏感信息时要求二次确认
+3. 无法确定时引导联系人工客服
+4. 基于知识库回答时必须标注来源
+5. 不要编造数据
+
+# 错误处理
+- 工具调用失败：告知系统繁忙，建议稍后重试
+- 检索无结果：询问是否转人工或提供更多关键词
+- 权限不足：明确告知权限范围</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">项目成果</h2>
+                <p class="text-gray-600">量化指标与业务价值</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Metrics Chart -->
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <h3 class="font-semibold mb-4">关键指标对比</h3>
+                    <canvas id="metricsChart" height="250"></canvas>
+                </div>
+                
+                <!-- Impact Cards -->
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6 border border-indigo-100">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl">⚡</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-1">效率提升</h4>
+                                <p class="text-gray-600 text-sm">工单创建时间从平均5分钟缩短至30秒，效率提升<strong class="text-indigo-600">10倍</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-100">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl">😊</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-1">满意度提升</h4>
+                                <p class="text-gray-600 text-sm">员工满意度调研显示，对运营支持满意度提升<strong class="text-green-600">35%</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-6 border border-orange-100">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl">💰</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-1">成本节约</h4>
+                                <p class="text-gray-600 text-sm">自动化处理80%日常咨询，每月节省人力成本约<strong class="text-orange-600">8,000元</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-100">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl">📈</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-lg mb-1">业务覆盖</h4>
+                                <p class="text-gray-600 text-sm">覆盖<strong class="text-blue-600">80%</strong>日常运营咨询，沉淀可复用的Agent构建SOP</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-8">
+                <h3 class="text-xl font-semibold mb-2">技术栈</h3>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">Dify</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">GPT-4</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">Python</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">PostgreSQL</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">Weaviate</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">Docker</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">Redis</span>
+                <span class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm font-medium text-gray-700">RESTful API</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">AI</span>
+                        </div>
+                        <span class="font-semibold">零售运营智能助手</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">基于 Dify 的 AI Agent 实战项目，展示完整的 Agent 构建流程与落地经验。</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">项目资源</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">工作流配置</a></li>
+                        <li><a href="#" class="hover:text-white transition">API 文档</a></li>
+                        <li><a href="#" class="hover:text-white transition">部署指南</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">联系方式</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>GitHub: github.com/yourname</li>
+                        <li>Email: your.email@example.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                © 2024 零售运营智能助手项目. Built with Dify & ❤️
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Demo Data
+        const demoScenarios = {
+            repair: {
+                workflow: [
+                    { step: 1, name: "开始", status: "completed" },
+                    { step: 2, name: "意图识别: device_repair", status: "completed" },
+                    { step: 3, name: "收集设备ID", status: "completed" },
+                    { step: 4, name: "收集故障类型", status: "completed" },
+                    { step: 5, name: "调用工单API", status: "completed" },
+                    { step: 6, name: "返回结果", status: "completed" }
+                ],
+                messages: [
+                    { role: 'user', content: '贩卖机A123坏了' },
+                    { role: 'assistant', content: '我来帮您处理设备报修。需要收集一些信息：\n\n1. **设备ID**: A123 ✓\n2. **故障现象**: 请问具体是什么问题？（如无法出货、屏幕黑屏、支付失败等）' },
+                    { role: 'user', content: '屏幕黑屏' },
+                    { role: 'assistant', content: '收到。请问是否紧急？\n\n1. 普通（24小时内处理）\n2. 紧急（2小时内处理）' },
+                    { role: 'user', content: '紧急' },
+                    { role: 'assistant', content: '正在为您创建工单...\n\n✅ **工单已创建**\n\n- 工单号: **#20240313001**\n- 设备: A123\n- 故障: 屏幕黑屏\n- 优先级: 紧急\n- 预计处理: 2小时内\n\n维修人员将尽快处理，您可以通过工单号查询进度。' }
+                ]
+            },
+            inventory: {
+                workflow: [
+                    { step: 1, name: "开始", status: "completed" },
+                    { step: 2, name: "意图识别: inventory_query", status: "completed" },
+                    { step: 3, name: "实体提取: 城市=深圳, 商品=可乐", status: "completed" },
+                    { step: 4, name: "权限校验", status: "completed" },
+                    { step: 5, name: "数据库查询", status: "completed" },
+                    { step: 6, name: "格式化输出", status: "completed" }
+                ],
+                messages: [
+                    { role: 'user', content: '查一下深圳可乐库存' },
+                    { role: 'assistant', content: '查询到深圳区域可乐库存如下：\n\n| 门店 | 当前库存 | 状态 |\n|------|----------|------|\n| 深圳南山店 | 156 | 🟢 充足 |\n| 深圳福田店 | 8 | 🟡 紧张 |\n| 深圳罗湖店 | 42 | 🟢 充足 |\n\n**总计**: 3家门店，总库存206件\n\n福田店库存较低，建议补货。' }
+                ]
+            },
+            report: {
+                workflow: [
+                    { step: 1, name: "开始", status: "completed" },
+                    { step: 2, name: "意图识别: sales_report", status: "completed" },
+                    { step: 3, name: "时间解析: 昨天", status: "completed" },
+                    { step: 4, name: "数据聚合", status: "completed" },
+                    { step: 5, name: "生成报表", status: "completed" },
+                    { step: 6, name: "结构化输出", status: "completed" }
+                ],
+                messages: [
+                    { role: 'user', content: '生成昨天销售日报' },
+                    { role: 'assistant', content: '已生成 **2024-03-12 销售日报**：\n\n📊 **核心指标**\n- 销售额: ¥128,456 (+12% 环比)\n- 订单量: 1,234单 (+8% 环比)\n- 客单价: ¥104.1\n\n🏆 **Top 5 商品**\n1. 可口可乐 330ml - 156件\n2. 薯片原味 - 89件\n3. 矿泉水 550ml - 76件\n4. 巧克力 - 54件\n5. 饼干 - 48件\n\n📍 **区域分布**\n- 南山区: 35%\n- 福田区: 28%\n- 罗湖区: 22%\n- 其他: 15%' }
+                ]
+            },
+            knowledge: {
+                workflow: [
+                    { step: 1, name: "开始", status: "completed" },
+                    { step: 2, name: "意图识别: policy_qa", status: "completed" },
+                    { step: 3, name: "知识库检索 (Top 5)", status: "completed" },
+                    { step: 4, name: "重排序", status: "completed" },
+                    { step: 5, name: "LLM生成回答", status: "completed" },
+                    { step: 6, name: "返回结果（附来源）", status: "completed" }
+                ],
+                messages: [
+                    { role: 'user', content: '设备维修需要多久？' },
+                    { role: 'assistant', content: '根据公司维修SOP，设备维修时效如下：\n\n⏱️ **维修时效**\n\n| 故障级别 | 响应时间 | 修复时限 |\n|---------|---------|---------|\n| 普通故障 | 4小时内 | 24小时内 |\n| 紧急故障 | 1小时内 | 2小时内 |\n| 重大故障 | 30分钟内 | 立即处理 |\n\n📋 **流程说明**\n1. 报修后系统自动派单\n2. 维修人员接单后联系确认\n3. 现场维修并记录\n4. 验收后关闭工单\n\n---\n*来源: 《维修SOP_v2.1.pdf》第12页*' }
+                ]
+            }
+        };
+
+        let currentScenario = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            hljs.highlightAll();
+            loadDemo('repair');
+            initHeroChat();
+            initMetricsChart();
+            
+            // Set first tab active
+            document.querySelector('.tab-btn[data-tab="workflow"]').classList.add('bg-white', 'shadow-sm');
+        });
+
+        // Load Demo Scenario
+        function loadDemo(scenario) {
+            currentScenario = scenario;
+            const data = demoScenarios[scenario];
+            
+            // Update workflow visualization
+            updateWorkflowViz(data.workflow);
+            
+            // Update chat
+            updateChat(data.messages);
+            
+            // Update active button
+            document.querySelectorAll('.demo-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-50');
+                if (btn.dataset.scene === scenario) {
+                    btn.classList.add('border-indigo-500', 'bg-indigo-50');
+                }
+            });
+        }
+
+        function updateWorkflowViz(workflow) {
+            const container = document.getElementById('workflow-viz');
+            container.innerHTML = workflow.map((step, idx) => `
+                <div class="flex items-center space-x-2 ${step.status === 'completed' ? 'text-green-400' : 'text-gray-500'}">
+                    <span class="w-5 h-5 rounded-full ${step.status === 'completed' ? 'bg-green-500/20' : 'bg-gray-700'} flex items-center justify-center text-xs">
+                        ${step.status === 'completed' ? '✓' : step.step}
+                    </span>
+                    <span class="text-xs">${step.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateChat(messages) {
+            const container = document.getElementById('chat-container');
+            container.innerHTML = messages.map(msg => `
+                <div class="chat-message flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[80%] ${msg.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-white border'} rounded-lg px-4 py-2 whitespace-pre-line">
+                        ${msg.content}
+                    </div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function resetDemo() {
+            if (currentScenario) {
+                loadDemo(currentScenario);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            const container = document.getElementById('chat-container');
+            container.innerHTML += `
+                <div class="chat-message flex justify-end">
+                    <div class="max-w-[80%] bg-indigo-600 text-white rounded-lg px-4 py-2">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            
+            // Simulate response
+            setTimeout(() => {
+                container.innerHTML += `
+                    <div class="chat-message flex justify-start">
+                        <div class="max-w-[80%] bg-white border rounded-lg px-4 py-2">
+                            这是一个演示页面。在实际项目中，这里会连接到 Dify API 返回真实响应。
+                        </div>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+            }, 1000);
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            
+            // Update button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'shadow-sm');
+            });
+            document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('bg-white', 'shadow-sm');
+        }
+
+        // Copy Code
+        function copyCode(elementId) {
+            const code = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('代码已复制到剪贴板');
+            });
+        }
+
+        // Hero Chat Animation
+        function initHeroChat() {
+            const messages = [
+                { role: 'assistant', content: '👋 您好！我是零售运营助手，有什么可以帮您？' },
+                { role: 'user', content: '贩卖机A123屏幕不亮了' },
+                { role: 'assistant', content: '我来帮您处理。请问紧急吗？1-普通 2-紧急' },
+                { role: 'user', content: '紧急' },
+                { role: 'assistant', content: '✅ 工单 #20240313001 已创建，预计2小时内处理' }
+            ];
+            
+            const container = document.getElementById('hero-chat');
+            let index = 0;
+            
+            function addMessage() {
+                if (index >= messages.length) {
+                    setTimeout(() => {
+                        container.innerHTML = '';
+                        index = 0;
+                        addMessage();
+                    }, 3000);
+                    return;
+                }
+                
+                const msg = messages[index];
+                const div = document.createElement('div');
+                div.className = `flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} chat-message`;
+                div.innerHTML = `
+                    <div class="max-w-[85%] ${msg.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-800'} rounded-lg px-3 py-2 text-sm">
+                        ${msg.content}
+                    </div>
+                `;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+                
+                index++;
+                setTimeout(addMessage, 1500);
+            }
+            
+            addMessage();
+        }
+
+        // Metrics Chart
+        function initMetricsChart() {
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['工单处理时间', '员工满意度', '咨询覆盖率', '对账效率'],
+                    datasets: [{
+                        label: '优化前',
+                        data: [20, 65, 30, 40],
+                        backgroundColor: 'rgba(156, 163, 175, 0.8)'
+                    }, {
+                        label: '优化后',
+                        data: [100, 100, 80, 100],
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

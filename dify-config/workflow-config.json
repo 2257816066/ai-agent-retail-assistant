@@ -1,0 +1,244 @@
+{
+  "name": "零售运营智能助手",
+  "description": "基于Dify的零售业务AI Agent，支持设备报修、库存查询、销售报表、对账自动化",
+  "version": "1.0.0",
+  "author": "Your Name",
+  "created_at": "2024-03-13",
+  
+  "workflows": [
+    {
+      "id": "main_flow",
+      "name": "主对话流程",
+      "description": "意图识别与路由",
+      "nodes": [
+        {
+          "id": "start",
+          "type": "start",
+          "config": {
+            "variables": ["query", "user_id", "session_id"]
+          }
+        },
+        {
+          "id": "intent_llm",
+          "type": "llm",
+          "config": {
+            "model": "gpt-4",
+            "temperature": 0.1,
+            "prompt_template": "intent_recognition"
+          }
+        },
+        {
+          "id": "router",
+          "type": "if-else",
+          "config": {
+            "conditions": [
+              {"expression": "intent == 'device_repair'", "target": "repair_flow"},
+              {"expression": "intent == 'inventory_query'", "target": "inventory_flow"},
+              {"expression": "intent == 'sales_report'", "target": "report_flow"},
+              {"expression": "intent == 'policy_qa'", "target": "knowledge_flow"},
+              {"expression": "true", "target": "fallback"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "repair_flow",
+      "name": "设备报修流程",
+      "description": "收集报修信息并创建工单",
+      "nodes": [
+        {
+          "id": "collect_info",
+          "type": "questionnaire",
+          "config": {
+            "questions": [
+              {"id": "device_id", "text": "请输入设备ID（如A123）", "required": true},
+              {"id": "fault_type", "text": "请选择故障类型", "options": ["无法出货", "屏幕故障", "支付失败", "网络中断", "其他"], "required": true},
+              {"id": "description", "text": "请详细描述故障现象", "type": "text", "required": true},
+              {"id": "urgency", "text": "请选择紧急程度", "options": ["普通-24小时内", "紧急-2小时内", "特急-立即处理"], "required": true}
+            ]
+          }
+        },
+        {
+          "id": "create_ticket_api",
+          "type": "http-request",
+          "config": {
+            "method": "POST",
+            "url": "{{env.TICKET_API_URL}}/tickets",
+            "headers": {
+              "Authorization": "Bearer {{env.TICKET_API_KEY}}",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "device_id": "{{collect_info.device_id}}",
+              "fault_type": "{{collect_info.fault_type}}",
+              "description": "{{collect_info.description}}",
+              "urgency": "{{collect_info.urgency}}",
+              "source": "ai_agent"
+            },
+            "timeout": 5000,
+            "retry": {"max_attempts": 3, "backoff": "exponential"}
+          }
+        },
+        {
+          "id": "success_response",
+          "type": "template",
+          "config": {
+            "template": "✅ **工单已创建**\n\n- 工单号: **#{{create_ticket_api.response.ticket_id}}**\n- 设备: {{collect_info.device_id}}\n- 故障: {{collect_info.fault_type}}\n- 预计处理: {{create_ticket_api.response.estimated_time}}\n\n维修人员将尽快处理，您可以通过工单号查询进度。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory_flow",
+      "name": "库存查询流程",
+      "description": "查询实时库存",
+      "nodes": [
+        {
+          "id": "extract_entities",
+          "type": "llm",
+          "config": {
+            "model": "gpt-4",
+            "prompt_template": "entity_extraction_inventory",
+            "output_parser": "json"
+          }
+        },
+        {
+          "id": "query_db",
+          "type": "http-request",
+          "config": {
+            "method": "POST",
+            "url": "{{env.DB_API_URL}}/inventory/query",
+            "headers": {
+              "Authorization": "Bearer {{env.DB_API_KEY}}"
+            },
+            "body": {
+              "city": "{{extract_entities.city}}",
+              "product": "{{extract_entities.product}}",
+              "store_id": "{{extract_entities.store_id}}"
+            }
+          }
+        },
+        {
+          "id": "format_table",
+          "type": "code",
+          "config": {
+            "language": "python",
+            "code": "def format_inventory(data):\n    if not data or len(data) == 0:\n        return '未找到相关库存信息'\n    \n    lines = ['| 门店 | 商品 | 库存 | 状态 |', '|---|---|---|---|']\n    for item in data:\n        status = '🔴 缺货' if item['stock'] == 0 else ('🟡 紧张' if item['stock'] < 10 else '🟢 充足')\n        lines.append(f\"| {item['store']} | {item['product']} | {item['stock']} | {status} |\")\n    \n    total = sum(item['stock'] for item in data)\n    lines.append(f\"\n**总计**: {len(data)}家门店，总库存{total}件\")\n    return '\\n'.join(lines)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "knowledge_flow",
+      "name": "知识库问答流程",
+      "description": "基于RAG回答政策问题",
+      "nodes": [
+        {
+          "id": "knowledge_retrieval",
+          "type": "knowledge-retrieval",
+          "config": {
+            "knowledge_id": "company_policies",
+            "retrieval_mode": "hybrid",
+            "top_k": 5,
+            "score_threshold": 0.7,
+            "rerank_enabled": true
+          }
+        },
+        {
+          "id": "generate_answer",
+          "type": "llm",
+          "config": {
+            "model": "gpt-4",
+            "temperature": 0.3,
+            "prompt_template": "knowledge_qa",
+            "context_window": 4000
+          }
+        }
+      ]
+    }
+  ],
+  
+  "knowledge_bases": [
+    {
+      "id": "company_policies",
+      "name": "公司政策知识库",
+      "description": "包含员工手册、维修SOP、财务政策等",
+      "config": {
+        "embedding_model": "text-embedding-3-large",
+        "vector_store": "weaviate",
+        "chunk_size": 500,
+        "chunk_overlap": 100,
+        "retrieval_settings": {
+          "search_method": "hybrid",
+          "vector_weight": 0.7,
+          "keyword_weight": 0.3,
+          "rerank_model": "bge-reranker-large"
+        }
+      },
+      "metadata_schema": {
+        "doc_type": ["员工手册", "维修SOP", "财务政策", "设备手册"],
+        "department": ["运营部", "财务部", "技术部", "人事部"],
+        "applicable_to": "string",
+        "version": "string",
+        "effective_date": "date"
+      }
+    }
+  ],
+  
+  "tools": [
+    {
+      "name": "create_ticket",
+      "description": "创建设备故障工单",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "device_id": {"type": "string", "description": "设备ID"},
+          "fault_type": {"type": "string", "enum": ["无法出货", "屏幕故障", "支付失败", "网络中断", "其他"]},
+          "description": {"type": "string"},
+          "urgency": {"type": "string", "enum": ["normal", "urgent", "critical"]}
+        },
+        "required": ["device_id", "fault_type", "description"]
+      }
+    },
+    {
+      "name": "query_inventory",
+      "description": "查询库存",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"},
+          "product": {"type": "string"},
+          "store_id": {"type": "string"}
+        }
+      }
+    },
+    {
+      "name": "generate_report",
+      "description": "生成销售报表",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "report_type": {"type": "string", "enum": ["daily", "weekly", "monthly"]},
+          "date_range": {"type": "string"},
+          "city": {"type": "string"}
+        },
+        "required": ["report_type", "date_range"]
+      }
+    }
+  ],
+  
+  "prompt_templates": {
+    "intent_recognition": "分析用户输入，判断意图。可选意图：device_repair, inventory_query, sales_report, reconciliation, policy_qa, chitchat, unknown。输出JSON格式。",
+    "knowledge_qa": "基于检索内容回答问题。必须标注来源文档。如果无法回答，引导联系人工客服。",
+    "entity_extraction_inventory": "从查询中提取城市、商品、门店ID。输出JSON格式。"
+  },
+  
+  "environment_variables": [
+    {"name": "TICKET_API_URL", "required": true},
+    {"name": "TICKET_API_KEY", "required": true, "secret": true},
+    {"name": "DB_API_URL", "required": true},
+    {"name": "DB_API_KEY", "required": true, "secret": true},
+    {"name": "OPENAI_API_KEY", "required": true, "secret": true}
+  ]
+}

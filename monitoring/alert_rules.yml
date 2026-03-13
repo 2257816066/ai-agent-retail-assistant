@@ -1,0 +1,125 @@
+groups:
+  - name: ai-agent-alerts
+    interval: 30s
+    rules:
+      # 高响应时间告警
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="dify-api"}[5m])) > 3
+        for: 5m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "AI Agent响应时间过长"
+          description: "P95响应时间超过3秒，当前值: {{ $value }}s"
+          runbook_url: "https://wiki.company.com/runbooks/high-response-time"
+
+      # 极高响应时间告警
+      - alert: CriticalResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="dify-api"}[5m])) > 5
+        for: 2m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "AI Agent响应时间严重超标"
+          description: "P95响应时间超过5秒，当前值: {{ $value }}s"
+
+      # 工具调用成功率低
+      - alert: LowToolSuccessRate
+        expr: rate(tool_call_success_total[5m]) / rate(tool_call_total[5m]) < 0.95
+        for: 5m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "工具调用成功率低于95%"
+          description: "当前成功率: {{ $value | humanizePercentage }}"
+
+      # API错误率高
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{job="dify-api",status=~"5.."}[5m]) / rate(http_requests_total{job="dify-api"}[5m]) > 0.01
+        for: 3m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "API错误率过高"
+          description: "5xx错误率超过1%，当前值: {{ $value | humanizePercentage }}"
+
+      # 意图识别准确率下降
+      - alert: LowIntentAccuracy
+        expr: rate(intent_recognition_correct_total[1h]) / rate(intent_recognition_total[1h]) < 0.85
+        for: 10m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "意图识别准确率低于85%"
+          description: "当前准确率: {{ $value | humanizePercentage }}"
+
+      # 知识库召回率低
+      - alert: LowRetrievalRecall
+        expr: rate(knowledge_retrieval_relevant_total[1h]) / rate(knowledge_retrieval_total[1h]) < 0.90
+        for: 10m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "知识库召回率低于90%"
+          description: "当前召回率: {{ $value | humanizePercentage }}"
+
+      # 服务不可用
+      - alert: ServiceDown
+        expr: up{job=~"dify-api|dify-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "{{ $labels.job }} 服务不可用"
+          description: "服务已宕机超过1分钟"
+
+      # 数据库连接异常
+      - alert: DatabaseConnectionError
+        expr: rate(database_connection_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "数据库连接异常"
+          description: "检测到数据库连接错误"
+
+      # 队列堆积
+      - alert: QueueBacklog
+        expr: worker_queue_size > 100
+        for: 5m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "任务队列堆积"
+          description: "队列中有 {{ $value }} 个待处理任务"
+
+      # 内存使用率高
+      - alert: HighMemoryUsage
+        expr: (container_memory_usage_bytes{name="dify-api"} / container_spec_memory_limit_bytes{name="dify-api"}) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          team: ai-platform
+        annotations:
+          summary: "内存使用率过高"
+          description: "内存使用率超过85%"
+
+      # 磁盘空间不足
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.1
+        for: 5m
+        labels:
+          severity: critical
+          team: ai-platform
+        annotations:
+          summary: "磁盘空间不足"
+          description: "可用磁盘空间低于10%"
